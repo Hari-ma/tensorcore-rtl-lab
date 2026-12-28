@@ -40,7 +40,7 @@ module tensor_tile #(
     assign out_valid = (state == DRAIN);
     assign out_row = r_idx;
     assign out_col = c_idx;
-    assign out_data = acc_read[int'(r_idx)*TILE+int'(c_idx)];
+    assign out_data = acc_read[32'(r_idx)*TILE+32'(c_idx)];
     assign out_last = out_valid && (r_idx == LAST_IDX) && (c_idx == LAST_IDX);
 
     // Each PE has a registered signed product and modular ACC_W-bit accumulator.
