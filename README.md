@@ -1,5 +1,7 @@
 # Tensor Tile RTL Lab
 
+[![RTL verification and synthesis](https://github.com/Hari-ma/tensorcore-rtl-lab/actions/workflows/rtl-ci.yml/badge.svg)](https://github.com/Hari-ma/tensorcore-rtl-lab/actions/runs/52369547714)
+
 **A streaming, parameterizable INT8 matrix-multiply accelerator with cycle-level verification and generic synthesis.**
 
 An original educational GPU/AI hardware portfolio project for digital design, RTL verification and computer architecture interviews. It models a tiled multiply-accumulate engine, not any proprietary NVIDIA GPU implementation.
@@ -65,7 +67,21 @@ A seeded, bit-exact Python reference writes signed input and expected result vec
 | Parametric elaboration | TILE 1, 2, 3, 4; INT4/INT8; 16/24/32-bit accumulators |
 | Counter accounting | Active cycles and input/output stall cycles checked independently |
 
-The four default regressions target 428 complete tiles and 3,210 checked output elements (not counting aborted reset scenarios). These are planned counts; the authoritative pass/fail and measured benchmark are in the simulator logs.
+## Verified CI results
+
+**PASS** — [GitHub Actions run #2](https://github.com/Hari-ma/tensorcore-rtl-lab/actions/runs/52369547714), tested RTL commit `a394d82`.
+
+| Configuration | Completed tiles | Checked outputs | K=255 benchmark cycles |
+|---|---:|---:|---:|
+| 4×4, INT8, ACC32 | 107 | 1,712 | 272 |
+| 2×2, INT8, ACC16 | 107 | 428 | 260 |
+| 3×3, INT4, ACC24 | 107 | 963 | 265 |
+| 1×1, INT8, ACC32 | 107 | 107 | 257 |
+| **Total** | **428** | **3,210** | — |
+
+Verilator lint passed; Icarus Verilog simulations passed; Yosys generic synthesis completed with **13,379 generic logic cells and zero check problems** for the default tile. The 4×4 benchmark recorded 4,080 MACs over 272 active cycles (15 MACs/cycle end-to-end). This is simulation evidence, not physical timing or silicon PPA.
+
+[Download simulation evidence](https://github.com/Hari-ma/tensorcore-rtl-lab/actions/runs/52369547714/artifacts/18080597868) (VCD waveforms, logs, tool versions, vectors and JSON netlist; GitHub artifact retention applies).
 
 ## Analytical performance (before physical implementation)
 
@@ -89,7 +105,7 @@ model/test_reference.py         Golden-model unit tests
 scripts/compare_throughput.py   Analytical throughput comparison
 docs/architecture.md            Interface, timing, design rationale
 docs/interview-guide.md         Review and extension questions
-reports/local-validation.md     Local validation and limitations
+reports/local-validation.md     Verified CI results and limitations
 .github/workflows/rtl-ci.yml     Reproducible CI
 Makefile                         Build and regression commands
 ```
