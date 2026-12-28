@@ -1,0 +1,38 @@
+name: RTL verification and synthesis
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install open-source EDA tools
+        run: sudo apt-get update && sudo apt-get install -y iverilog verilator yosys
+      - name: Record tool versions
+        run: |
+          mkdir -p build
+          (iverilog -V; verilator --version; yosys -V; python3 --version) > build/tool-versions.txt 2>&1
+      - name: RTL lint
+        run: make lint
+      - name: Bit-exact regression and waveforms
+        run: make regression
+      - name: Generic logic synthesis
+        run: make synth
+      - name: Analytical throughput comparison
+        run: python3 scripts/compare_throughput.py | tee build/throughput.txt
+      - name: Archive evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rtl-verification-evidence
+          path: |
+            build/**/*.log
+            build/**/*.vcd
+            build/**/*.txt
+            build/**/netlist.json
+          if-no-files-found: warn
